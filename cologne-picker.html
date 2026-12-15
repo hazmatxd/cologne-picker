@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cologne Picker</title>
+<meta name="claude:search" content="A free fragrance chooser with about 280 colognes, aftershaves and perfumes. Tick the ones you own, add your own with scent notes and sliders, describe where you are going, and it ranks what suits the occasion, weather and time of day. Dark, luxe perfume-shelf design with live results, plus an AI pick using your own Gemini or Anthropic key, or a free Puter sign-in.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f7f3ec;--fg:#241d16;--mut:#7a6e62;--card:#fff;--line:#e6dccd;--acc:#9a6a2a;--accfg:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e0c12;--fg:#f3eee6;--mut:#a79fb0;--card:#181520;--line:#2c2636;--acc:#d9b26f;--accfg:#1a1408}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e0c12;--fg:#f3eee6;--mut:#a79fb0;--card:#181520;--line:#2c2636;--acc:#d9b26f;--accfg:#1a1408}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(800px 380px at 85% -5%,hsl(40 70% 55%/.16),transparent),radial-gradient(600px 300px at 0% 10%,hsl(290 60% 50%/.12),transparent),var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+h1{font-size:2.6rem;line-height:1.05;letter-spacing:.5px}
+h2{font-size:1rem;margin:30px 0 10px;display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:2px;font-weight:600}
+h2 b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accfg);display:grid;place-items:center;font-size:.85rem;letter-spacing:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.sub{color:var(--mut);margin:6px 0 0}
+input,textarea,button,summary{font:inherit;color:inherit}
+input[type=search],input[type=text],textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:border .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+textarea{min-height:84px;resize:vertical}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;transition:transform .15s,background .2s,border .2s}
+button:hover{transform:translateY(-1px)}
+.fam{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+.fam button{white-space:nowrap;font-size:.85rem;text-transform:capitalize}
+.fam button[aria-pressed=true],.occ button.on,.nc button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;max-height:350px;overflow-y:auto;padding:4px}
+.bt{position:relative;text-align:left;border-radius:14px;padding:10px 12px;border-left:4px solid hsl(var(--h) 65% 55%);display:flex;flex-direction:column;gap:2px;min-height:62px}
+.bt b{font-size:.9rem;line-height:1.25;padding-right:18px}
+.bt small{color:var(--mut);font-size:.72rem}
+.bt.on{background:hsl(var(--h) 65% 55%/.2);border-color:hsl(var(--h) 65% 55%);transform:scale(1.03)}
+.bt.on::after{content:"✓";position:absolute;top:6px;right:9px;font-weight:bold;color:hsl(var(--h) 65% 55%)}
+.bt .x{position:absolute;bottom:4px;right:9px;color:var(--mut);padding:0 3px}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;color:var(--mut);font-size:.9rem}
+.tools button{font-size:.8rem;padding:3px 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.nc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.nc button{font-size:.8rem;padding:3px 11px;text-transform:capitalize}
+.sl{display:grid;grid-template-columns:70px 1fr 70px;gap:8px;align-items:center;font-size:.8rem;color:var(--mut);margin:4px 0}
+.sl span:last-child{text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.go{background:var(--acc);color:var(--accfg);border-color:var(--acc);border-radius:12px;padding:10px 22px;font-weight:bold;margin-top:10px}
+.occ{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.occ button{border-radius:14px;padding:9px;font-size:.9rem}
+.cues{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;min-height:28px;color:var(--mut);font-size:.85rem;align-items:center}
+.cues span{border:1px dashed var(--acc);color:var(--acc);border-radius:999px;padding:1px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}
+.res{animation:up .5s both;border-top:4px solid hsl(var(--h) 65% 55%)}
+.best{background:linear-gradient(135deg,hsl(var(--h) 65% 55%/.18),var(--card) 60%);border-color:hsl(var(--h) 65% 55%)}
+.best h3{font-size:2.1rem}
+.res h3{font-size:1.5rem}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hd{display:flex;justify-content:space-between;color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:2px}
+.pct{color:var(--acc);font-weight:bold;font-size:1.1rem;letter-spacing:0}
+.bar{height:7px;border-radius:9px;background:var(--line);margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:hsl(var(--h) 65% 55%);border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.mut{color:var(--mut);margin:6px 0}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills span{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:0 9px;color:var(--mut)}
+.pills .hit{background:hsl(var(--h) 65% 55%/.2);color:var(--fg);border-color:hsl(var(--h) 65% 55%)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script async src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>Cologne Picker</h1><p class="sub">Tick what you own, say where you’re headed, and let the shelf decide.</p></div><button id="th" aria-label="Toggle light or dark theme">◐</button></div>
+
+<h2><b>1</b>Your collection</h2>
+<input id="q" type="search" placeholder="Search 280+ fragrances…" aria-label="Search fragrances">
+<div class="fam" id="fam"></div>
+<div class="grid" id="list"></div>
+<div class="tools"><span id="count"></span><button id="none">Clear all</button></div>
+
+<details id="cf"><summary>+ Add your own fragrance</summary>
+<p class="mut">Name it, tap its scent notes, and set the sliders. Adding the same name again updates it.</p>
+<input type="text" id="cn" placeholder="Fragrance name" aria-label="Fragrance name">
+<div class="nc" id="nc"></div>
+<div id="sl"></div>
+<button class="go" id="add">Add to my collection</button>
+</details>
+
+<h2><b>2</b>Where are you going?</h2>
+<textarea id="scene" placeholder="e.g. Job interview on a warm morning, or a date night in winter"></textarea>
+<div class="occ" id="occ"></div>
+<div class="cues" id="cues"></div>
+<button class="go" id="ask">✨ Ask AI to pick</button>
+<details id="kd"><summary>AI settings</summary>
+<p class="mut">Ask AI works for free through Puter: the first time, you’ll be asked to sign in to a free Puter account. Better: paste a Google Gemini API key (free from Google AI Studio) or an Anthropic key below. Your key is stored only in this browser and sent only to its provider, so don’t use it on a shared computer.</p>
+<input type="password" id="key" placeholder="AIza… or sk-ant-…" aria-label="API key" autocomplete="off">
+<div style="margin-top:8px;display:flex;gap:8px"><button id="ksave">Save key</button><button id="kclr">Remove key</button></div>
+</details>
+
+<h2><b>3</b>Your pick</h2>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+// name | notes | formal, projection, winter-warmth, night  (1-5)
+const D="Dior Sauvage|fresh spicy woody|3,4,3,3;Bleu de Chanel|citrus woody fresh|4,3,3,3;Acqua di Giò|aquatic citrus fresh|3,2,1,2;Versace Eros|sweet fresh vanilla|2,5,3,5;Paco Rabanne 1 Million|sweet spicy leather|2,5,4,5;Paco Rabanne Invictus|aquatic fresh sweet|2,4,2,4;Armani Code|sweet spicy amber|4,3,4,5;Creed Aventus|fruity smoky fresh woody|4,4,3,3;Tom Ford Oud Wood|oud woody spicy|4,3,5,5;Tom Ford Tobacco Vanille|sweet spicy vanilla amber|3,5,5,5;Jean Paul Gaultier Le Male|sweet vanilla spicy|2,5,4,5;Prada L’Homme|clean floral woody|5,2,3,2;Hugo Boss Bottled|woody spicy fruity|4,3,3,3;Davidoff Cool Water|aquatic fresh|2,2,1,1;Terre d’Hermès|citrus woody spicy|4,3,3,2;YSL Y Eau de Parfum|fresh fruity woody|3,3,3,3;Dior Homme Intense|floral amber woody|4,3,4,5;Chanel Allure Homme Sport|citrus fresh|3,2,2,1;Azzaro The Most Wanted|sweet spicy amber|2,5,4,5;Gucci Guilty Pour Homme|spicy floral woody|3,3,3,4;Montblanc Explorer|fresh woody fruity|3,3,3,2;Burberry Hero|fresh woody citrus|3,3,3,2;Viktor&Rolf Spicebomb|spicy leather sweet|2,5,5,5;Lacoste L.12.12 Blanc|fresh clean citrus|3,1,1,1;Calvin Klein CK One|fresh citrus clean|2,1,1,1;Margiela By the Fireplace|smoky sweet woody|1,4,5,4;MFK Baccarat Rouge 540|sweet amber floral|3,5,3,5;Ralph Lauren Polo Blue|aquatic fresh|3,2,1,2;Joop! Homme|sweet floral spicy|2,5,4,5;Nautica Voyage|aquatic fresh|1,1,1,1;D&G Light Blue Pour Homme|citrus aquatic fresh|2,2,1,1;D&G The One|sweet amber spicy|4,3,4,5;Issey Miyake L’Eau d’Issey Homme|aquatic citrus fresh|4,1,1,1;Jo Malone Wood Sage & Sea Salt|aquatic green woody|3,1,2,1;Chanel Coco Mademoiselle|floral citrus musk|4,3,3,3;Miss Dior|floral fruity|3,3,2,2;YSL Libre|floral vanilla|3,3,3,3;Lancôme La Vie Est Belle|sweet fruity vanilla|2,4,3,4;YSL Black Opium|sweet vanilla|2,5,4,5;Marc Jacobs Daisy|floral fruity fresh|1,2,1,1;Gucci Bloom|floral|3,2,2,1;Dior J’adore|floral fruity|4,3,2,3;Viktor&Rolf Flowerbomb|floral sweet|2,5,3,4;Dior Fahrenheit|leather woody floral|4,4,4,4;Dior Homme Sport|fresh citrus woody|3,3,2,2;Dior Eau Sauvage|citrus fresh woody|4,2,2,2;Chanel Platinum Égoïste|fresh woody spicy|4,2,2,2;Chanel Gabrielle|floral fruity|3,3,2,2;Givenchy Gentleman|woody floral amber|5,3,4,4;Armani Stronger With You|sweet spicy vanilla|2,4,4,4;Armani Acqua di Giò Profondo|aquatic fresh woody|3,3,2,3;Armani Sì|sweet floral amber|3,3,4,4;Hermès H24|green woody fresh|4,2,2,2;Hermès Eau d’Orange Verte|citrus green fresh|3,1,1,1;Guerlain Habit Rouge|amber vanilla leather|4,4,4,5;Guerlain L’Homme Idéal|sweet woody amber|3,4,3,4;Carolina Herrera Bad Boy|spicy sweet woody|2,5,4,5;Carolina Herrera 212 Men|fresh woody spicy|2,3,2,3;Carolina Herrera Good Girl|sweet floral vanilla|2,5,4,5;JPG Ultra Male|sweet vanilla fruity|2,5,4,5;JPG Scandal|sweet vanilla amber|2,5,4,5;Mugler A*Men|sweet vanilla smoky|2,5,5,5;Mugler Angel|sweet vanilla floral|2,5,5,5;Mugler Alien|floral amber woody|3,5,3,4;Boss Bottled Night|woody floral spicy|3,3,3,5;Boss The Scent|spicy sweet leather|3,3,4,4;Bvlgari Man in Black|leather spicy sweet|3,4,5,5;Bvlgari Aqva Pour Homme|aquatic fresh woody|3,3,1,2;Cartier Declaration|spicy citrus woody|4,3,3,3;Tom Ford Noir Extreme|sweet amber vanilla spicy|3,5,5,5;Tom Ford Ombré Leather|leather amber sweet|3,4,4,5;Tom Ford Neroli Portofino|citrus fresh floral|3,3,1,1;Tom Ford Black Orchid|floral sweet amber|3,5,4,5;Creed Silver Mountain Water|fresh citrus green|4,3,2,2;Creed Green Irish Tweed|green fresh woody|4,3,2,2;Parfums de Marly Layton|sweet spicy vanilla|3,5,4,4;Parfums de Marly Herod|sweet vanilla smoky|3,4,5,5;Xerjoff Naxos|sweet spicy amber|3,5,4,5;Nishane Hacivat|fruity woody fresh|3,4,3,3;Byredo Gypsy Water|woody green fresh|3,2,2,2;Le Labo Santal 33|woody leather spicy|3,3,3,3;Le Labo Another 13|musk woody clean|3,3,3,3;MFK Aqua Universalis|clean fresh musk|3,1,1,1;Diptyque Philosykos|green woody fresh|3,2,2,1;Lattafa Khamrah|sweet spicy vanilla|2,5,5,5;Lattafa Asad|spicy sweet smoky|2,5,4,5;Armaf Club de Nuit Intense Man|fruity smoky fresh|3,5,3,4;Al Haramain Amber Oud|sweet amber oud|2,5,5,5;Afnan 9PM|sweet vanilla spicy|2,5,4,5;Lancôme Idôle|floral musk clean|3,3,2,2;Burberry Her|fruity sweet floral|2,4,3,3;Chloé Eau de Parfum|floral clean musk|4,2,2,2;Narciso Rodriguez For Her|musk floral amber|4,3,3,4;Prada Paradoxe|floral amber musk|3,3,3,3;Margiela Lazy Sunday Morning|clean musk floral|2,1,2,1;Jo Malone English Pear & Freesia|fruity floral fresh|3,2,1,1;Jo Malone Lime Basil & Mandarin|citrus green fresh|3,2,1,1;Kayali Vanilla 28|sweet vanilla amber|2,4,4,4;Old Spice|spicy fresh woody|2,3,2,1;Brut|fresh spicy woody|1,3,2,1;Aqua Velva|aquatic fresh|1,2,1,1;Pinaud Clubman|spicy fresh floral|3,2,2,1;Lynx Africa|sweet spicy fresh|1,4,2,2;Dior Homme Cologne|citrus musk clean|3,1,1,1;Dior Sauvage Elixir|spicy woody amber|3,5,4,4;Dior Sauvage Parfum|spicy woody fresh|3,4,3,4;Dior Homme Parfum|floral woody amber|4,3,4,5;Bleu de Chanel Parfum|citrus woody amber|4,4,3,4;Chanel Allure Homme|citrus vanilla woody|4,3,3,3;Chanel Égoïste|woody spicy sweet|4,4,5,5;Chanel Antaeus|leather spicy woody|4,4,4,4;Chanel Pour Monsieur|citrus woody clean|5,2,2,1;Chanel Chance|floral fruity musk|3,3,2,2;Chanel Chance Eau Fraîche|citrus fresh woody|3,2,1,1;Chanel No. 5|floral musk clean|4,3,3,3;Armani Code Parfum|sweet amber spicy|4,4,4,5;Armani Code Profumo|amber spicy sweet|4,4,5,5;Armani Acqua di Giò Parfum|aquatic woody fresh|3,3,2,3;Armani Acqua di Giò Absolu|aquatic woody amber|3,4,3,4;Armani Stronger With You Intensely|sweet amber spicy|2,4,5,5;Armani Eau pour Homme|citrus woody fresh|4,2,2,1;Armani Sì Passione|fruity floral sweet|3,4,3,4;Versace Pour Homme|citrus aquatic floral|3,2,1,1;Versace Dylan Blue|fresh fruity woody|3,4,3,4;Versace Eros Flame|citrus spicy sweet|2,5,4,5;Versace Eros Energy|citrus fresh woody|2,4,1,3;Versace Bright Crystal|floral fruity fresh|3,2,1,1;Versace Crystal Noir|floral amber musk|3,4,3,5;Gucci Guilty Absolute|woody leather spicy|3,4,5,5;Gucci Guilty Pour Femme|floral fruity amber|3,3,3,3;Gucci Flora Gorgeous Gardenia|floral fruity|3,3,2,2;Prada Luna Rossa|fresh spicy woody|3,3,2,2;Prada Luna Rossa Carbon|fresh woody spicy|3,3,2,2;Prada Luna Rossa Ocean|aquatic fresh woody|3,3,1,2;Prada Luna Rossa Black|woody spicy amber|3,3,4,4;Prada Candy|sweet vanilla amber|2,4,3,3;Prada L’Homme L’Eau|citrus clean woody|4,2,1,1;Prada Infusion d’Iris|floral clean woody|4,2,2,1;Hugo Boss Bottled Absolute|woody amber spicy|3,4,4,4;Hugo Boss Just Different|fresh woody green|2,3,2,2;Burberry Brit Men|spicy sweet woody|2,3,3,3;Burberry London|leather spicy woody|4,3,4,3;Burberry Touch|spicy woody fresh|3,2,2,2;Calvin Klein Eternity for Men|fresh woody floral|3,2,2,1;Calvin Klein Eternity Aqua|aquatic fresh|2,2,1,1;Calvin Klein Escape|fruity aquatic floral|2,3,1,1;Calvin Klein Obsession|amber spicy sweet|2,5,5,5;Calvin Klein CK Be|fresh citrus musk|2,1,2,1;Ralph Lauren Polo Red|fresh spicy woody|3,4,3,4;Ralph Lauren Polo Black|aquatic woody fresh|3,3,2,3;Ralph Lauren Polo Green|green woody fresh|3,3,2,1;Ralph Lauren Polo Sport|citrus aquatic fresh|2,2,1,1;Ralph Lauren Polo Double Black|fresh spicy woody|3,4,4,4;Ralph Lauren Polo Ultra Blue|aquatic citrus fresh|2,3,1,2;JPG Le Beau|sweet fruity vanilla|2,4,2,3;JPG Le Male Elixir|sweet vanilla amber|3,5,5,5;JPG Le Male Le Parfum|sweet amber spicy|3,5,5,5;JPG Classique|floral sweet vanilla|3,4,3,4;Paco Rabanne Phantom|fresh woody spicy|2,4,3,3;Paco Rabanne Pure XS|sweet vanilla spicy|2,5,4,5;Paco Rabanne Lady Million|floral sweet fruity|2,5,3,4;Paco Rabanne Black XS|spicy sweet woody|2,5,4,5;Azzaro Chrome|fresh citrus aquatic|2,3,1,2;Azzaro Pour Homme|spicy woody musk|3,4,3,3;Azzaro Wanted by Night|spicy sweet amber|2,4,4,5;Azzaro Wanted|spicy citrus woody|2,4,3,3;Montblanc Legend|fresh woody musk|3,3,2,2;Montblanc Legend Spirit|citrus fresh aquatic|3,2,1,1;Montblanc Legend Night|woody spicy fruity|3,3,3,4;Montblanc Explorer Ultra Blue|aquatic fresh woody|3,3,1,2;Dunhill Desire|citrus woody fresh|3,2,2,1;Dunhill Icon|woody spicy fruity|4,3,3,3;Issey Miyake Nuit d’Issey|woody spicy amber|3,3,3,4;Issey Miyake Fusion d’Issey|fresh woody spicy|3,3,2,2;Issey Miyake L’Eau d’Issey|floral aquatic fresh|3,2,1,1;Kenzo Homme|aquatic woody fresh|3,3,2,2;Kenzo Flower|floral sweet musk|3,3,3,3;Kenzo L’Eau Kenzo Pour Homme|aquatic fresh|2,2,1,1;Mugler Alien Man|woody amber spicy|3,4,3,4;Mugler Cologne|citrus fresh musk|3,2,1,1;Hermès Terre d’Hermès Parfum|woody citrus spicy|4,3,3,3;Hermès Un Jardin sur le Nil|green fruity fresh|3,2,1,1;Guerlain Shalimar|vanilla amber sweet|4,4,5,5;Guerlain Mon Guerlain|floral vanilla woody|3,3,3,3;Guerlain Vetiver|green woody citrus|5,2,2,2;Givenchy Gentleman Society|woody floral spicy|4,3,3,3;Givenchy Gentleman Réserve Privée|woody amber spicy|4,3,4,5;Givenchy Play|fresh woody fruity|2,3,2,3;Narciso Rodriguez for Him|musk woody clean|4,3,3,3;Narciso Rodriguez Bleu Noir|woody musk fresh|4,3,3,4;YSL L’Homme|woody spicy fresh|4,3,3,3;YSL La Nuit de L’Homme|spicy woody floral|4,3,4,5;YSL Kouros|leather spicy woody|3,5,4,4;YSL Opium|spicy amber floral|3,5,5,5;YSL Mon Paris|fruity sweet floral|2,4,3,4;YSL Y Le Parfum|woody amber fresh|3,4,3,4;YSL MYSLF|woody floral fresh|3,3,3,3;YSL Libre Intense|floral vanilla amber|3,4,3,4;Lancôme La Nuit Trésor|sweet floral vanilla|2,5,4,5;Estée Lauder Beautiful|floral musk|4,4,3,3;Estée Lauder Pleasures|floral fresh clean|3,2,1,1;Clinique Happy|citrus floral fresh|1,2,1,1;Clinique Happy for Men|citrus fresh|2,2,1,1;Sol de Janeiro Cheirosa 62|sweet vanilla fruity|1,3,2,2;Victoria’s Secret Bombshell|fruity floral sweet|1,3,2,3;Ariana Grande Cloud|sweet fruity vanilla|1,3,2,2;Juicy Couture Viva La Juicy|sweet fruity floral|1,3,2,2;Marc Jacobs Decadence|floral sweet amber|3,4,3,4;Marc Jacobs Daisy Love|floral fruity fresh|1,2,1,1;Marc Jacobs Daisy Eau So Fresh|floral fruity fresh|1,2,1,1;Tommy Hilfiger Tommy|citrus fresh woody|1,2,1,1;Tommy Hilfiger Tommy Girl|citrus floral fresh|1,2,1,1;Tommy Hilfiger Impact|citrus fresh woody|1,3,2,2;Nautica Blue|aquatic fresh|1,2,1,1;Abercrombie & Fitch Fierce|citrus woody spicy|1,5,3,4;Jimmy Choo Man|fresh woody spicy|3,3,3,3;D&G Pour Homme|citrus woody spicy|4,3,3,2;D&G Light Blue|citrus fresh floral|2,2,1,1;D&G Light Blue Eau Intense|citrus fruity fresh|2,3,1,1;D&G The Only One|floral sweet vanilla|3,4,3,4;Valentino Uomo Born in Roma|fresh woody spicy|3,4,3,4;Valentino Donna Born in Roma|floral amber vanilla|3,4,3,4;Valentino Uomo|woody leather sweet|4,3,4,4;Mancera Cedrat Boise|fruity citrus woody|3,5,3,3;Mancera Red Tobacco|sweet spicy amber|3,5,5,5;Mancera Roses Vanille|floral sweet vanilla|3,4,4,4;Montale Intense Cafe|sweet vanilla amber|2,5,5,5;Montale Arabians Tonka|sweet amber vanilla|2,5,5,5;Amouage Interlude Man|smoky spicy amber|3,5,5,5;Amouage Reflection Man|floral woody fresh|5,3,2,2;Penhaligon’s Halfeti|spicy smoky amber|3,5,5,5;Penhaligon’s Blenheim Bouquet|citrus fresh woody|5,2,2,1;Initio Side Effect|sweet vanilla spicy|3,5,5,5;Initio Oud for Greatness|oud spicy woody|3,5,5,5;Kilian Angels’ Share|sweet vanilla spicy|3,5,5,5;Kilian Black Phantom|sweet smoky amber|3,5,5,5;MFK Baccarat Rouge 540 Extrait|sweet amber floral|3,5,4,5;MFK Grand Soir|amber sweet vanilla|3,5,5,5;Byredo Bal d’Afrique|citrus floral musk|3,3,2,2;Byredo Mojave Ghost|floral musk woody|3,3,3,3;Le Labo Rose 31|floral spicy woody|3,4,4,4;Le Labo Bergamote 22|citrus fresh musk|3,2,1,1;Diptyque Do Son|floral musk clean|3,2,1,1;Diptyque Tam Dao|woody musk spicy|3,3,4,3;Margiela Replica Jazz Club|sweet spicy leather|2,4,4,5;Margiela Replica Beach Walk|fresh sweet floral|1,3,1,1;Margiela Replica Sailing Day|aquatic fresh clean|1,2,1,1;Margiela Replica Springtime in a Park|floral green fresh|1,2,1,1;Margiela Replica Coffee Break|sweet spicy woody|1,3,4,3;Tom Ford Oud Minérale|oud fresh woody|3,3,2,2;Tom Ford Soleil Blanc|floral sweet amber|2,4,1,2;Tom Ford Tuscan Leather|leather sweet woody|3,5,5,5;Tom Ford Fucking Fabulous|leather sweet floral|3,5,4,5;Tom Ford Lost Cherry|fruity sweet floral|2,5,4,5;Tom Ford Beau de Jour|woody green spicy|5,3,3,3;Tom Ford Grey Vetiver|green woody citrus|5,3,2,2;Tom Ford Noir|spicy sweet amber|3,5,5,5;Creed Viking|spicy woody fresh|4,4,3,3;Creed Aventus Cologne|fresh citrus fruity|4,3,2,2;Creed Himalaya|citrus woody fresh|4,3,2,2;Creed Millésime Imperial|fresh citrus aquatic|4,3,1,1;Creed Royal Oud|oud woody spicy|4,3,4,4;Parfums de Marly Pegasus|sweet vanilla spicy|3,4,3,4;Parfums de Marly Perseus|fruity green woody|3,4,3,3;Parfums de Marly Carlisle|sweet spicy vanilla|3,5,4,5;Parfums de Marly Delina|floral fruity musk|3,4,3,4;Parfums de Marly Percival|citrus fresh woody|3,3,2,2;Xerjoff Erba Pura|fruity sweet musk|3,5,3,4;Lattafa Yara|sweet vanilla floral|1,4,3,3;Lattafa Fakhar Black|fresh woody spicy|2,4,3,3;Lattafa Oud Mood|oud sweet amber|2,5,5,5;Lattafa Raghba|sweet vanilla oud|2,5,4,5;Lattafa Bade’e Al Oud|oud sweet fruity|2,5,5,5;Armaf Club de Nuit Untold|sweet amber vanilla|3,5,4,5;Rasasi Hawas|aquatic fruity fresh|2,5,1,2;Lynx Apollo|fresh woody citrus|1,4,2,2;Lynx Black|fresh woody spicy|1,4,2,3;Lynx Gold Temptation|sweet vanilla|1,4,3,3;Lynx Dark Temptation|sweet spicy|1,4,3,4;Old Spice Whitewater|aquatic fresh|1,3,1,1;Old Spice Wolfthorn|woody spicy|1,3,3,2;Aramis|leather woody spicy|4,5,4,4;Drakkar Noir|spicy woody fresh|3,5,3,4;Bvlgari Man Wood Essence|woody spicy amber|4,3,4,4";
+const F=D.split(";").map(s=>{const[n,t,v]=s.split("|");const[formal,loud,warm,night]=v.split(",").map(Number);return{name:n,tags:t.split(" "),v:{formal,loud,warm,night}}});
+const VOC=[...new Set(F.flatMap(f=>f.tags))].sort();
+const HUE={fresh:200,citrus:48,aquatic:188,woody:28,spicy:10,sweet:335,vanilla:42,floral:315,musk:270,leather:20,oud:15,amber:35,green:130,fruity:350,clean:215,smoky:0};
+const R=[
+[/interview|work|office|meeting|business|presentation|job|client/,{formal:5,loud:2,night:1},["clean","fresh","woody"],"a professional setting"],
+[/wedding|formal|gala|funeral|church|ceremony|black tie/,{formal:5,loud:2},["woody","clean","floral"],"a formal occasion"],
+[/date|romantic|dinner|anniversary|valentine|girlfriend|boyfriend|wife|husband/,{formal:4,loud:3,night:4},["sweet","amber","vanilla","spicy"],"a romantic evening"],
+[/club|party|night out|bar|drinks|festival|dancing/,{formal:2,loud:5,night:5},["sweet","spicy","vanilla"],"a night out"],
+[/gym|sport|run|workout|hike|active|walk|bike|cycl/,{formal:1,loud:1,night:1,warm:1},["fresh","citrus","aquatic"],"an active day"],
+[/casual|friends|errands|everyday|uni|school|class|lunch|brunch|shopping|coffee/,{formal:2,loud:2,night:1},["fresh","citrus","clean"],"a relaxed day"],
+[/beach|pool|holiday|summer|hot|sunny|bbq|barbecue|picnic|humid|heat/,{warm:1,loud:2},["aquatic","citrus","fresh"],"hot weather"],
+[/winter|cold|snow|autumn|fall|chilly|christmas|fireplace/,{warm:5},["amber","woody","spicy","vanilla","smoky"],"cold weather"],
+[/spring/,{warm:2},["floral","green","fresh"],"spring"],
+[/night|evening|late/,{night:5},[],"the evening"],
+[/day|morning|daytime|afternoon/,{night:1},[],"the daytime"],
+[/bold|impress|stand out|compliment|strong|statement/,{loud:5},[],"making a statement"],
+[/subtle|light|quiet|gentle|close to the skin|small room|shared/,{loud:1},[],"staying subtle"]];
+const OCC=[["💼","Interview","Job interview on a warm morning"],["🌹","Date night","Date night in winter"],["🎉","Night out","Night out at a club"],["🏋️","Gym","Gym then lunch with friends"],["☀️","Beach","Hot summer day at the beach"],["❄️","Winter","Cold winter evening dinner"],["💍","Wedding","Formal wedding in spring"],["☕","Casual","Casual day at uni"]];
+const SL=[["formal","Casual","Formal"],["loud","Subtle","Loud"],["warm","Summer","Winter"],["night","Day","Night"]];
+const LBL={formal:"formality",loud:"projection",warm:"weather",night:"time of day"};
+const $=id=>document.getElementById(id);
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let sel=new Set,custom=[],fam="all",cn=new Set,tm;
+try{const s=JSON.parse(localStorage.getItem("cp2")||localStorage.getItem("cp1")||"{}");sel=new Set(s.sel||[]);custom=(s.custom||[]).map(c=>typeof c=="string"?{name:c,tags:[],v:{formal:3,loud:3,warm:3,night:3}}:c)}catch(e){}
+const save=()=>{try{localStorage.setItem("cp2",JSON.stringify({sel:[...sel],custom}))}catch(e){}};
+const all=()=>F.concat(custom.map(c=>({...c,c:1})));
+const hue=f=>HUE[f.tags[0]]??260;
+function cnt(){$("count").textContent=sel.size+" selected"}
+function grid(){
+ const q=$("q").value.trim().toLowerCase(),box=$("list");box.textContent="";
+ all().filter(f=>(fam=="all"||f.tags.includes(fam))&&(!q||f.name.toLowerCase().includes(q))).forEach(f=>{
+  const b=h("button","bt"+(sel.has(f.name)?" on":""));b.style.setProperty("--h",hue(f));
+  b.append(h("b","",f.name),h("small","",f.tags.join(" · ")||"custom"));
+  b.onclick=()=>{sel.has(f.name)?sel.delete(f.name):sel.add(f.name);b.classList.toggle("on");save();cnt();run()};
+  if(f.c){const x=h("span","x","×");x.title="Remove";x.onclick=e=>{e.stopPropagation();custom=custom.filter(c=>c.name!=f.name);sel.delete(f.name);save();grid();cnt();run()};b.append(x)}
+  box.append(b)});
+ if(q&&!box.children.length){const b=h("button","","Can’t find it? Add “"+$("q").value.trim()+"” yourself");b.onclick=()=>{$("cn").value=$("q").value.trim();$("cf").open=true;$("cn").focus();$("cf").scrollIntoView({block:"center"})};box.append(b)}
+ cnt()}
+["all",...VOC].forEach(t=>{const b=h("button","",t);b.setAttribute("aria-pressed",t=="all");b.onclick=()=>{fam=t;[...$("fam").children].forEach(c=>c.setAttribute("aria-pressed",c==b));grid()};$("fam").append(b)});
+VOC.forEach(t=>{const b=h("button","",t);b.onclick=()=>{cn.has(t)?cn.delete(t):cn.add(t);b.classList.toggle("on")};$("nc").append(b)});
+SL.forEach(([k,a,z])=>{const r=h("div","sl"),i=h("input");i.type="range";i.min=1;i.max=5;i.value=3;i.id="s_"+k;r.append(h("span","",a),i,h("span","",z));$("sl").append(r)});
+$("add").onclick=()=>{const n=$("cn").value.trim();if(!n)return $("cn").focus();
+ const v={};SL.forEach(([k])=>v[k]=+$("s_"+k).value);
+ custom=custom.filter(c=>c.name.toLowerCase()!=n.toLowerCase());custom.push({name:n,tags:[...cn],v});sel.add(n);
+ $("cn").value="";cn.clear();[...$("nc").children].forEach(b=>b.classList.remove("on"));SL.forEach(([k])=>$("s_"+k).value=3);
+ $("cf").open=false;save();grid();run()};
+$("none").onclick=()=>{sel.clear();save();grid();run()};
+$("q").oninput=grid;
+OCC.forEach(([e,l,t])=>{const b=h("button","",e+" "+l);b.onclick=()=>{$("scene").value=t;go();$("out").scrollIntoView({block:"start"})};$("occ").append(b)});
+$("scene").oninput=run;
+const MODEL='claude-haiku-5-5';
+let key='';try{key=localStorage.getItem('cpk')||''}catch(e){}
+function keyUI(){$('ask').textContent=key?'✨ Ask AI to pick (your key)':'✨ Ask AI to pick'}
+$('ksave').onclick=()=>{const v=$('key').value.trim();if(!v)return;key=v;try{localStorage.setItem('cpk',v)}catch(e){}$('key').value='';$('kd').open=false;keyUI()};
+$('kclr').onclick=()=>{key='';try{localStorage.removeItem('cpk')}catch(e){}keyUI()};
+const askClaude=async()=>{
+ const out=$('out'),txt=$('scene').value.trim(),own=all().filter(f=>sel.has(f.name));
+ out.textContent='';
+ if(!key){$('kd').open=true;return $('key').focus()}
+ if(!own.length||!txt){out.append(h('p','mut','Tick your fragrances and describe the occasion first.'));return}
+ out.append(h('p','mut','Asking Claude…'));$('ask').disabled=true;
+ const list=own.map(f=>f.name+(f.tags.length?' (notes: '+f.tags.join(', ')+')':'')).join('; ');
+ try{
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:700,system:'You are an expert fragrance consultant. The user owns ONLY the fragrances listed and wants the best one for their plans. Use your real knowledge of each fragrance: notes, projection, season, formality and time of day. Reply with ONLY JSON in this shape: {"picks":[{"name":"exact name from the list","why":"1-2 sentences","how":"short wearing tip"}]} with 1 to 3 picks, best first. Never recommend anything that is not in the list.',messages:[{role:'user',content:'My fragrances: '+list+'. My plans: '+txt}]})});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error&&d.error.message||'status '+r.status);
+  const t=(d.content||[]).map(c=>c.text||'').join(''),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+  out.textContent='';
+  (j.picks||[]).slice(0,3).forEach((p,i)=>{const f=own.find(x=>x.name==p.name);if(!f)return;
+   const c=h('div','card res'+(i?'':' best')),hd=h('div','hd');c.style.setProperty('--h',hue(f));c.style.animationDelay=i*100+'ms';
+   hd.append(h('span','',i?'AI runner-up':'✨ AI pick'));
+   c.append(hd,h('h3','',f.name),h('p','mut',String(p.why||'')));if(p.how)c.append(h('p','mut','Tip: '+p.how));out.append(c)});
+  if(!out.children.length)out.append(h('p','mut','The AI didn’t return a usable pick. Try again.'));
+ }catch(e){out.textContent='';out.append(h('p','mut','AI request failed: '+e.message+'. Check your key and credits, or use the instant picker.'))}
+ $('ask').disabled=false};
+const SYS='You are an expert fragrance consultant. The user owns ONLY the fragrances listed and wants the best one for their plans. Use your real knowledge of each fragrance: notes, projection, season, formality and time of day. Reply with ONLY JSON in this shape: {"picks":[{"name":"exact name from the list","why":"1-2 sentences","how":"short wearing tip"}]} with 1 to 3 picks, best first. Never recommend anything that is not in the list.';
+const askPuter=async()=>{
+ const out=$('out'),txt=$('scene').value.trim(),own=all().filter(f=>sel.has(f.name));
+ out.textContent='';
+ if(!own.length||!txt){out.append(h('p','mut','Tick your fragrances and describe the occasion first.'));return}
+ if(typeof puter==='undefined'){out.append(h('p','mut','Free AI runs on your live site (for example GitHub Pages), not inside this preview. You can also add your own Anthropic key under AI settings.'));return}
+ out.append(h('p','mut','Asking the AI… the first time, you may be asked to sign in to a free Puter account.'));$('ask').disabled=true;
+ const list=own.map(f=>f.name+(f.tags.length?' (notes: '+f.tags.join(', ')+')':'')).join('; ');
+ try{
+  const r=await puter.ai.chat(SYS+' My fragrances: '+list+'. My plans: '+txt);
+  let t=typeof r==='string'?r:(r&&r.message&&r.message.content)||(r&&r.text)||'';
+  if(Array.isArray(t))t=t.map(c=>c.text||'').join('');
+  const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+  out.textContent='';
+  (j.picks||[]).slice(0,3).forEach((p,i)=>{const f=own.find(x=>x.name==p.name);if(!f)return;
+   const c=h('div','card res'+(i?'':' best')),hd=h('div','hd');c.style.setProperty('--h',hue(f));c.style.animationDelay=i*100+'ms';
+   hd.append(h('span','',i?'AI runner-up':'✨ AI pick'));
+   c.append(hd,h('h3','',f.name),h('p','mut',String(p.why||'')));if(p.how)c.append(h('p','mut','Tip: '+p.how));out.append(c)});
+  if(!out.children.length)out.append(h('p','mut','The AI didn’t return a usable pick. Try again.'));
+ }catch(e){out.textContent='';out.append(h('p','mut','AI request failed: '+String(e&&(e.message||(e.error&&e.error.message))||'cancelled or blocked')+'. Try again, or use the instant picker.'))}
+ $('ask').disabled=false};
+const GMODEL='gemini-3.8-flash';
+const showAI=(j,own,out)=>{out.textContent='';
+ (j.picks||[]).slice(0,3).forEach((p,i)=>{const f=own.find(x=>x.name==p.name);if(!f)return;
+  const c=h('div','card res'+(i?'':' best')),hd=h('div','hd');c.style.setProperty('--h',hue(f));c.style.animationDelay=i*100+'ms';
+  hd.append(h('span','',i?'AI runner-up':'✨ AI pick'));
+  c.append(hd,h('h3','',f.name),h('p','mut',String(p.why||'')));if(p.how)c.append(h('p','mut','Tip: '+p.how));out.append(c)});
+ if(!out.children.length)out.append(h('p','mut','The AI didn’t return a usable pick. Try again.'))};
+const askGemini=async()=>{
+ const out=$('out'),txt=$('scene').value.trim(),own=all().filter(f=>sel.has(f.name));
+ out.textContent='';
+ if(!own.length||!txt){out.append(h('p','mut','Tick your fragrances and describe the occasion first.'));return}
+ out.append(h('p','mut','Asking Gemini…'));$('ask').disabled=true;
+ const list=own.map(f=>f.name+(f.tags.length?' (notes: '+f.tags.join(', ')+')':'')).join('; ');
+ try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GMODEL+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:SYS+' My fragrances: '+list+'. My plans: '+txt}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error&&d.error.message||'status '+r.status);
+  const t=((d.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  showAI(JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),own,out);
+ }catch(e){out.textContent='';out.append(h('p','mut','Gemini request failed: '+e.message+'. Check your key, or use the instant picker.'))}
+ $('ask').disabled=false};
+$('ask').onclick=()=>!key?askPuter():key.startsWith('sk-ant')?askClaude():askGemini();
+keyUI();
+$("th").onclick=()=>{const r=document.documentElement,d=(r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark";r.dataset.theme=d?"light":"dark"};
+function run(){clearTimeout(tm);tm=setTimeout(go,300)}
+function analyse(txt){
+ const sum={},cnt={},want=new Set,why=[];
+ R.forEach(([re,vals,tags,l])=>{if(new RegExp("\\b(?:"+re.source+")").test(txt)){for(const k in vals){sum[k]=(sum[k]||0)+vals[k];cnt[k]=(cnt[k]||0)+1}tags.forEach(t=>want.add(t));why.push(l)}});
+ VOC.forEach(t=>{if(txt.includes(t))want.add(t)});
+ const tgt={};for(const k in sum)tgt[k]=sum[k]/cnt[k];
+ return{tgt,want,why}}
+function score(f,a){
+ const ks=Object.keys(a.tgt);let d=0;const ok=[];
+ ks.forEach(k=>{const x=Math.abs(a.tgt[k]-f.v[k]);d+=x*x/16;if(x<=1)ok.push(LBL[k])});
+ const c=ks.length?1-Math.sqrt(d/ks.length):.5,m=f.tags.filter(t=>a.want.has(t)),tf=a.want.size?Math.min(1,3*m.length/(a.want.size+f.tags.length)):0;
+ return{s:a.want.size&&ks.length?60*c+40*tf:a.want.size?100*tf:100*c,m,ok}}
+function go(){
+ const out=$("out"),cues=$("cues");out.textContent="";cues.textContent="";
+ const msg=t=>out.append(h("p","mut",t)),txt=$("scene").value.toLowerCase().trim();
+ if(!sel.size)return msg("Tick at least one fragrance you own above.");
+ if(!txt)return msg("Describe where you’re going, or tap an occasion.");
+ const a=analyse(txt);
+ if(a.why.length||a.want.size){cues.append(h("em","","Reading your plan as:"));[...a.why,...a.want].forEach(w=>cues.append(h("span","",w)))}
+ else msg("I couldn’t pick out much from that, so these are general rankings. Mention the occasion, weather or time of day for a sharper result.");
+ const res=all().filter(f=>sel.has(f.name)).map(f=>({f,r:score(f,a)})).sort((x,y)=>y.r.s-x.r.s||y.r.m.length-x.r.m.length);
+ res.slice(0,3).forEach((x,i)=>{
+  const c=h("div","card res"+(i?"":" best")),hd=h("div","hd"),bar=h("div","bar"),fill=h("i");
+  c.style.setProperty("--h",hue(x.f));c.style.animationDelay=i*100+"ms";bar.append(fill);
+  hd.append(h("span","",i?"Runner-up":"Best pick"),h("span","pct",Math.round(x.r.s)+"%"));
+  const p=[];if(x.r.m.length)p.push("its "+x.r.m.join(", ")+" notes match what you described");if(x.r.ok.length)p.push("its "+x.r.ok.join(" and ")+" level fits");
+  const tg=h("div","pills");x.f.tags.forEach(t=>tg.append(h("span",x.r.m.includes(t)?"hit":"",t)));
+  c.append(hd,h("h3","",x.f.name),bar,h("p","mut",p.length?p.join(", and ")+".":"A safe all-rounder for this."),tg);out.append(c);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>fill.style.width=x.r.s+"%"))})}
+grid();
+</script>
+</body>
+</html>
